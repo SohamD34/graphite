@@ -29,9 +29,21 @@ def add(a: int, b: int):
     return a+b
 
 
+@tool
+def subtract(a: int, b: int):
+    '''Subtracts two numbers together'''
+    return a-b
+
+
+@tool
+def multiply(a: int, b: int):
+    '''Multiples two numbers together'''
+    return a*b
+
+
 # Binding the tools with LLM 
 
-tools = [add]
+tools = [add, subtract, multiply]
 model = ChatOllama(model='llama3.2:latest', base_url='http://localhost:11434').bind_tools(tools)
 
 
@@ -85,25 +97,44 @@ with open("logs/tool_graph.png", "wb") as f:
     f.write(img)
 
 
-
 # Print utils
 
-def print_stream(stream):
-    for s in stream:
-        msg = s["messages"][-1]
-        if isinstance(msg, tuple):
-            print(msg)
-        else:
-            msg.pretty_print()
+def handle_output(stream, log_file_path="logs/logging.txt"):
+        """
+        Print stream output to terminal and save to log file with the same formatting
+        """
+        # Open the log file for writing
+        with open(log_file_path, "w") as f:
+            for s in stream:
+                msg = s["messages"][-1]
+                
+                if isinstance(msg, tuple):
+                    # For tuple messages
+                    print(str(msg))
+                    f.write(str(msg) + "\n")
+                else:
+                    msg.pretty_print()
+                    
+                    if hasattr(msg, "content"):
+                        content = f"{msg.type.capitalize()}: {msg.content}"
+                        if hasattr(msg, "tool_calls") and msg.tool_calls:
+                            content += "\nTool Calls:"
+                            for tool_call in msg.tool_calls:
+                                content += f"\n  - Type: {tool_call['type']}"
+                                content += f"\n    Name: {tool_call['name']}"
+                                content += f"\n    Arguments: {tool_call['args']}"
+                        
+                        f.write(content + "\n\n")
+                    else:
+                        # Fallback if message structure is unexpected
+                        f.write(str(msg) + "\n\n")
 
 
-
-# Call
-
-inputs = {"messages":[("user", "Add 3+4.")]}
+inputs = {"messages":[("user", "Add 3 and 4. Subtract 18 from 38. Multiply 14 and 9.")]}
 res = app.stream(inputs, stream_mode="values")
-print_stream(res)
+results = list(res)
 
-with open("logs/logging.txt", "w") as f:
-    for s in res:
-        f.write(str(s) + "\n")
+# Use the combined function to both print and log
+handle_output(results)
+
+

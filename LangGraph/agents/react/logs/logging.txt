@@ -1,17 +1,22 @@
-================================ Human Message =================================
+Human: Add 3 and 4. Subtract 18 from 38. Multiply 14 and 9.
 
-Add 3+4.
-================================== Ai Message ==================================
+Ai: 
 Tool Calls:
-  add (d0175e18-4cd8-4feb-9cc9-8a7370a2fc6a)
- Call ID: d0175e18-4cd8-4feb-9cc9-8a7370a2fc6a
-  Args:
-    a: 3
-    b: 4
-================================= Tool Message =================================
-Name: add
+  - Type: tool_call
+    Name: add
+    Arguments: {'a': '3', 'b': '4'}
+  - Type: tool_call
+    Name: subtract
+    Arguments: {'a': '38', 'b': '18'}
+  - Type: tool_call
+    Name: multiply
+    Arguments: {'a': '14', 'b': '9'}
 
-7
-================================== Ai Message ==================================
+Tool: 126
 
-The result of adding 3 and 4 is 7.
+Ai: The results of the operations are:
+
+- 3 + 4 = 7
+- 38 - 18 = 20
+- 14 × 9 = 126
+
