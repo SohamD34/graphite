@@ -1,0 +1,6 @@
+description: >-
+    Get the information from the YouTube channel on the topic - {topic}.
+expected_output: Summarize the information from the YouTube channel video on the topic {topic} and write a blog based on it.
+agent: writer
+async_execution: False
+output_file: 'new_blog_post.md'
